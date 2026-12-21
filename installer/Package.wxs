@@ -1,0 +1,75 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="MouseXbox" Manufacturer="X4V13R95" Version="1.0.0" Language="1033"
+           UpgradeCode="7C61BF41-B0EA-4D0A-80F0-61E727BD11DB" Scope="perUser" InstallerVersion="500">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of MouseXbox is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <UI>
+      <EmbeddedUI Id="MouseXboxUIHost" SourceFile="$(var.MouseXbox.Setup.TargetDir)MouseXbox.Setup.CA.dll" />
+    </UI>
+    <Icon Id="MouseXbox.ico" SourceFile="$(var.AppDir)\Assets\MouseXbox.ico" />
+    <Property Id="ARPPRODUCTICON" Value="MouseXbox.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/X4V13R95/MouseXbox" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="DESKTOP_SHORTCUT" Secure="yes" />
+    <Property Id="START_MENU_SHORTCUT" Value="1" Secure="yes" />
+    <Property Id="START_WITH_WINDOWS" Secure="yes" />
+    <Property Id="MOUSEXBOX_LANGUAGE" Secure="yes" />
+    <Property Id="PREVIOUS_LANGUAGE" Secure="yes">
+      <RegistrySearch Id="PreviousLanguage" Root="HKCU" Key="Software\MouseXbox" Name="Language" Type="raw" />
+    </Property>
+    <SetProperty Id="MOUSEXBOX_LANGUAGE" Value="[PREVIOUS_LANGUAGE]" After="AppSearch"
+                 Condition="NOT MOUSEXBOX_LANGUAGE AND PREVIOUS_LANGUAGE" Sequence="both" />
+    <Property Id="EXISTING_STARTUP_LINK" Secure="yes">
+      <DirectorySearch Id="CurrentStartupFolder" Path="[StartupFolder]" Depth="0">
+        <FileSearch Id="ExistingStartupLink" Name="MouseXbox.lnk" />
+      </DirectorySearch>
+    </Property>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch MouseXbox now" />
+    <CustomAction Id="LaunchMouseXbox" FileRef="AppExe" ExeCommand="" Execute="immediate"
+                  Impersonate="yes" Return="asyncNoWait" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="MouseXbox" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="StartupFolder" />
+
+    <Feature Id="Main" Title="MouseXbox" Level="1">
+      <Component Id="Application" Directory="INSTALLFOLDER" Guid="42081169-8F38-464E-9B23-CCBDB0881890">
+        <File Id="AppExe" Source="$(var.MouseXbox.TargetPath)" />
+        <RegistryValue Root="HKCU" Key="Software\MouseXbox" Name="InstallFolder"
+                       Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+        <RegistryValue Root="HKCU" Key="Software\MouseXbox" Name="Language" Type="string" Value="[MOUSEXBOX_LANGUAGE]" />
+        <RemoveFile Id="DeleteStatus" Name="MouseXbox.status.txt" On="uninstall" />
+        <RemoveFolder Id="RemoveAppDir" On="uninstall" />
+        <RemoveFolder Id="RemoveEmptyPrograms" Directory="UserPrograms" On="uninstall" />
+      </Component>
+
+      <Component Id="DesktopLink" Directory="DesktopFolder" Guid="E05AC1D7-091C-483D-B49C-7F7DAA68ABBA"
+                 Condition="DESKTOP_SHORTCUT = &quot;1&quot;">
+        <Shortcut Id="DesktopShortcut" Name="MouseXbox" Target="[INSTALLFOLDER]MouseXbox.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\MouseXbox" Name="Desktop" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="StartMenuLink" Directory="ProgramMenuFolder" Guid="26CD6F30-6A49-4011-8C45-27DDEA09ADA1"
+                 Condition="START_MENU_SHORTCUT = &quot;1&quot;">
+        <Shortcut Id="StartMenuShortcut" Name="MouseXbox" Target="[INSTALLFOLDER]MouseXbox.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\MouseXbox" Name="Menu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="StartupLink" Directory="StartupFolder" Guid="3DA53470-BD15-4D4C-8AC7-0C3327F7E5F0"
+                 Condition="START_WITH_WINDOWS = &quot;1&quot;">
+        <Shortcut Id="StartupShortcut" Name="MouseXbox" Target="[INSTALLFOLDER]MouseXbox.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\MouseXbox" Name="Startup" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <!-- Clean up a shortcut created later from the tray, without claiming a pre-existing portable shortcut. -->
+      <Component Id="TrayStartupCleanup" Directory="StartupFolder" Guid="58DBD490-02EF-4F47-8243-0287B79DB132"
+                 Condition="NOT EXISTING_STARTUP_LINK AND NOT (START_WITH_WINDOWS = &quot;1&quot;)">
+        <RemoveFile Id="DeleteTrayStartup" Name="MouseXbox.lnk" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\MouseXbox" Name="TrayStartup" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+    <UIRef Id="MouseXboxUI" />
+  </Package>
+</Wix>

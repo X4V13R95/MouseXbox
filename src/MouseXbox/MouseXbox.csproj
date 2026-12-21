@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationIcon>Assets\MouseXbox.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../shared/Language.cs" Link="Language.cs" />
+    <EmbeddedResource Include="../../shared/Languages.txt" LogicalName="Languages.txt" />
+    <Reference Include="Microsoft.CSharp" />
+    <EmbeddedResource Include="Assets\Pause.ico" LogicalName="Pause.ico" />
+    <InternalsVisibleTo Include="MouseXbox.Tests" />
+  </ItemGroup>
+</Project>

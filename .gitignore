@@ -1,0 +1,12 @@
+*.exe
+*.pdb
+MouseXbox.status.txt
+/build/
+/.vs/
+bin/
+obj/
+*.user
+*.suo
+.env
+.env.*
+Thumbs.db

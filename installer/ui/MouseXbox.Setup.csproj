@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../shared/Language.cs" Link="Language.cs" />
+    <EmbeddedResource Include="../../shared/Languages.txt" LogicalName="Languages.txt" />
+    <PackageReference Include="WixToolset.Dtf.CustomAction" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Dtf.WindowsInstaller" Version="5.0.2" />
+    <EmbeddedResource Include="../../src/MouseXbox/Assets/MouseXbox.ico" LogicalName="MouseXbox.ico" />
+    <Content Include="EmbeddedUI.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

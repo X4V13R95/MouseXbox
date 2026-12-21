@@ -1,0 +1,15 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <OutputName>MouseXbox</OutputName>
+    <InstallerPlatform>x86</InstallerPlatform>
+    <Cultures>en-US</Cultures>
+    <!-- A per-machine installation is intentionally not offered. -->
+    <SuppressIces>ICE91</SuppressIces>
+    <DefineConstants>AppDir=$(MSBuildThisFileDirectory)..\src\MouseXbox</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\src\MouseXbox\MouseXbox.csproj" />
+    <ProjectReference Include="ui\MouseXbox.Setup.csproj" />
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

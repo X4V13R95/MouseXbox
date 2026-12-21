@@ -1,0 +1,60 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <Binary Id="AppIcon" SourceFile="$(var.AppDir)\Assets\MouseXbox.ico" />
+    <UI Id="MouseXboxUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="9" Bold="yes" />
+      <TextStyle Id="Heading" FaceName="Segoe UI" Size="14" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <Dialog Id="OptionsDlg" Width="370" Height="270" Title="MouseXbox Setup">
+        <Control Id="Logo" Type="Icon" X="16" Y="14" Width="36" Height="36" FixedSize="yes" IconSize="48" Text="AppIcon" />
+        <Control Id="Title" Type="Text" X="61" Y="12" Width="290" Height="20" Text="{\Heading}Install MouseXbox" />
+        <Control Id="Scope" Type="Text" X="62" Y="35" Width="292" Height="15" Text="For your Windows account only" />
+        <Control Id="Top" Type="Line" X="0" Y="60" Width="370" Height="1" />
+        <Control Id="Links" Type="Text" X="21" Y="76" Width="325" Height="14"
+                 Text="{\WixUI_Font_Title}Where would you like to create shortcuts?" />
+        <Control Id="Desktop" Type="CheckBox" X="22" Y="96" Width="318" Height="17"
+                 Property="DESKTOP_SHORTCUT" CheckBoxValue="1" Text="&amp;Desktop" />
+        <Control Id="StartMenu" Type="CheckBox" X="22" Y="118" Width="318" Height="17"
+                 Property="START_MENU_SHORTCUT" CheckBoxValue="1" Text="&amp;Start menu" />
+        <Control Id="StartupTitle" Type="Text" X="21" Y="150" Width="325" Height="14"
+                 Text="{\WixUI_Font_Title}Startup" />
+        <Control Id="Startup" Type="CheckBox" X="22" Y="170" Width="325" Height="17"
+                 Property="START_WITH_WINDOWS" CheckBoxValue="1" Text="Launch MouseXbox when I sign in to &amp;Windows" />
+        <Control Id="Hint" Type="Text" X="33" Y="190" Width="320" Height="28" HideCondition="EXISTING_STARTUP_LINK"
+                 Text="You can change this setting later from the system tray menu." />
+        <Control Id="Existing" Type="Text" X="33" Y="190" Width="320" Height="34"
+                 Hidden="yes" ShowCondition="EXISTING_STARTUP_LINK"
+                 Text="A startup shortcut already exists. Select this option to replace it, or leave it unchecked to keep the existing shortcut." />
+        <Control Id="Bottom" Type="Line" X="0" Y="232" Width="370" Height="1" />
+        <Control Id="Install" Type="PushButton" X="219" Y="242" Width="66" Height="19" Default="yes" Text="&amp;Install">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="292" Y="242" Width="61" Height="19" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchMouseXbox" Order="1"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <InstallUISequence>
+        <Show Dialog="OptionsDlg" Before="CostFinalize" Condition="NOT Installed AND NOT RESUME" />
+      </InstallUISequence>
+    </UI>
+    <UIRef Id="WixUI_Common" />
+  </Fragment>
+</Wix>
