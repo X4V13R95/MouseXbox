@@ -2,7 +2,7 @@
 
 Control your Windows desktop with an Xbox controller. Move the pointer, click, open Start, and type with the Windows touch keyboard.
 
-[**Download MouseXbox.msi**](https://github.com/X4V13R95/MouseXbox/releases/download/v1.0.0/MouseXbox.msi) · [Release notes and SHA-256](https://github.com/X4V13R95/MouseXbox/releases/tag/v1.0.0)
+[**Download MouseXbox.msi**](https://github.com/X4V13R95/MouseXbox/releases/latest/download/MouseXbox.msi) · [Release notes and SHA-256](https://github.com/X4V13R95/MouseXbox/releases/latest)
 
 ## Get started
 
@@ -39,18 +39,29 @@ The touch keyboard uses the Windows touch input service and an undocumented Wind
 | B | Right-click. |
 | X | Open or close the Windows touch keyboard. Holding X toggles it only once. |
 | R3 (click the right stick) | Press the Windows key. Tap to open Start or hold for shortcuts. |
-| L3 (click the left stick) | Pause or resume controller input to the desktop. |
-| View + Menu | Hold both for about one second to pause or resume. |
+| L3 (click the left stick) | Default shortcut to pause or resume desktop controls. |
+| View + Menu | Hold both for about one second as an alternative when using the default L3 shortcut. |
 
-**Before playing a game**, press **L3** to pause MouseXbox. The tray icon changes from <img src="src/MouseXbox/Assets/MouseXbox.png" alt="Active" width="22"> to <img src="src/MouseXbox/Assets/Pause.png" alt="Paused" width="22">. Press **L3** again when you return to the desktop.
+**Before playing a game**, press your shortcut to pause MouseXbox. The tray icon changes from <img src="src/MouseXbox/Assets/MouseXbox.png" alt="Active" width="22"> to <img src="src/MouseXbox/Assets/Pause.png" alt="Paused" width="22">. Press the same shortcut again when you return to the desktop.
+
+## Customize the pause shortcut
+
+1. Right-click the tray icon and choose **Change pause/resume button combination…**.
+2. Press one, two, or three controller buttons together. For example, hold **L3** and press **X + A**. The window shows the buttons as you press them.
+3. Release all buttons to save. Hover over the tray icon to check your current shortcut. **Cancel**, **Esc**, or a 20-second timeout keeps your previous choice.
+
+You can use A, B, X, Y, LB, RB, LT, RT, L3, R3, View, Menu, and D-pad directions. Press triggers at least halfway. The Xbox and Share buttons are unavailable through XInput.
+
+The shortcut works while paused and replaces the default shortcuts. Record **L3** alone to restore both defaults. If you assign a single button such as **A**, it becomes the pause shortcut instead of its regular action. For combinations, press the buttons together so MouseXbox can distinguish the shortcut from a click or drag. Shared buttons wait up to 180 ms for the other buttons, or longer while you hold a modifier such as L3.
 
 ## Tray menu
 
 Right-click the icon in the Windows notification area, or point to it and press **B**.
 
-1. **Start with Windows** — Check to start MouseXbox when you sign in to Windows. Uncheck to remove the shortcut from your Startup folder.
-2. **Pause** — Pause controller input. Choose **Resume** to resume.
-3. **Exit** — Close MouseXbox without changing your startup preference.
+1. **Change pause/resume button combination…** — Record a shortcut for your Windows account.
+2. **Start with Windows** — Check to start MouseXbox when you sign in to Windows. Uncheck to remove the shortcut from your Startup folder.
+3. **Pause** — Pause controller input. Choose **Resume** to resume.
+4. **Exit** — Close MouseXbox without changing your preferences.
 
 ## Build from source
 

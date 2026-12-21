@@ -36,13 +36,15 @@ namespace MouseXbox
         public string Repair => fields[22];
         public string Remove => fields[23];
         public string Replace => fields[24];
+        public string ChangeCombo => fields[25];
+        public string PressCombo => fields[26];
         public bool IsRtl => Code == "ar-SA" || Code == "he-IL";
         public override string ToString() => Name;
 
         private Language(string line)
         {
             fields = line.Split('|');
-            if (fields.Length != 25 || fields.Any(string.IsNullOrWhiteSpace))
+            if (fields.Length != 27 || fields.Any(string.IsNullOrWhiteSpace))
                 throw new InvalidDataException("Incomplete language: " + Code);
         }
 

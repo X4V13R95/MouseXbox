@@ -6,6 +6,7 @@ using System.Threading;
 using System.Windows.Forms;
 using MouseXbox.Input;
 using MouseXbox.Windows;
+using Shortcut = MouseXbox.Input.Shortcut;
 
 namespace MouseXbox
 {
@@ -20,13 +21,16 @@ namespace MouseXbox
         private static NotifyIcon tray;
         private static Icon activeIcon, pausedIcon;
         private static bool connected;
+        private static ShortcutDialog recording;
 
         [STAThread]
-        private static void Main()
+        private static void Main(string[] args)
         {
             using (var mutex = new Mutex(true, @"Local\MouseXbox_7a29b3", out bool first))
             {
                 if (!first) return;
+                Controller.SetShortcut(ShortcutSettings.Load());
+                if (Array.IndexOf(args, "--paused") >= 0) Controller.TogglePause();
                 DesktopInput.SetProcessDPIAware();
                 Application.EnableVisualStyles();
                 var shortcut = new StartupShortcut(Environment.GetFolderPath(Environment.SpecialFolder.Startup),
@@ -35,7 +39,7 @@ namespace MouseXbox
                 using (var stream = typeof(Program).Assembly.GetManifestResourceStream("Pause.ico"))
                 using (pausedIcon = new Icon(stream, SystemInformation.SmallIconSize))
                 using (tray = new NotifyIcon())
-                using (var menu = new TrayMenu(shortcut, Controller, Text, Application.Exit,
+                using (var menu = new TrayMenu(shortcut, Controller, Text, ChangeShortcut, Application.Exit,
                     message => tray.ShowBalloonTip(3000, "MouseXbox", message, ToolTipIcon.Warning)))
                 using (var timer = new System.Windows.Forms.Timer())
                 {
@@ -74,7 +78,32 @@ namespace MouseXbox
                 ((System.Windows.Forms.Timer)sender).Interval = connected ? 10 : 500;
                 UpdateStatus();
             }
-            if (connected) Controller.Update(state, Clock.ElapsedMilliseconds);
+            if (recording != null) recording.Read(connected, state);
+            else if (connected) Controller.Update(state, Clock.ElapsedMilliseconds);
+        }
+
+        private static void ChangeShortcut()
+        {
+            if (recording != null) return;
+            Controller.Disconnect();
+            using (var dialog = new ShortcutDialog(Text, Controller.ToggleButtons, activeIcon))
+            {
+                recording = dialog;
+                try
+                {
+                    if (dialog.ShowDialog() != DialogResult.OK) return;
+                    if (!ShortcutSettings.Save(dialog.Result))
+                    {
+                        tray.ShowBalloonTip(3000, "MouseXbox", Text.Failed, ToolTipIcon.Warning);
+                        return;
+                    }
+                    Controller.SetShortcut(dialog.Result);
+                    UpdateStatus();
+                    tray.ShowBalloonTip(2000, "MouseXbox", Text.Done + " · " +
+                        Shortcut.Describe(dialog.Result), ToolTipIcon.Info);
+                }
+                finally { recording = null; }
+            }
         }
 
         private static void ToggleKeyboard()
@@ -92,7 +121,8 @@ namespace MouseXbox
         private static void UpdateStatus()
         {
             string label = Controller.Paused ? Text.Paused : connected ? Text.Active : Text.Waiting;
-            tray.Text = "MouseXbox - " + label + " (L3)";
+            string tip = "MouseXbox - " + label + " (" + Shortcut.Describe(Controller.ToggleButtons) + ")";
+            tray.Text = tip.Length <= 63 ? tip : "MouseXbox - " + label;
             tray.Icon = Controller.Paused ? pausedIcon : activeIcon;
             try { File.WriteAllText(StatusPath, label + Environment.NewLine); }
             catch (IOException) { }

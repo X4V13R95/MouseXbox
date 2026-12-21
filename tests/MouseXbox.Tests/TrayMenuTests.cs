@@ -37,38 +37,43 @@ namespace MouseXbox.Tests
                 {
                     if (Language.Find(language.Code) != language || language.Waiting.Length + 17 > 63)
                         throw new InvalidOperationException(language.Code);
-                    using (var translated = new TrayMenu(shortcut, controller, language, () => { },
+                    using (var translated = new TrayMenu(shortcut, controller, language, () => { }, () => { },
                         message => { throw new InvalidOperationException(message); }))
                     {
                         translated.RefreshItems();
-                        if (translated.Items[0].Text != language.Startup || translated.Items[1].Text != language.Pause ||
-                            translated.Items[2].Text != language.Exit ||
+                        if (translated.Items[0].Text != language.ChangeCombo || translated.Items[1].Text != language.Startup || translated.Items[2].Text != language.Pause ||
+                            translated.Items[3].Text != language.Exit ||
                             (translated.RightToLeft == RightToLeft.Yes) != language.IsRtl)
                             throw new InvalidOperationException(language.Code);
                         controller.TogglePause();
                         translated.RefreshItems();
-                        if (translated.Items[1].Text != language.Resume)
+                        if (translated.Items[2].Text != language.Resume)
                             throw new InvalidOperationException(language.Code);
                         controller.TogglePause();
                     }
                 }
                 Console.WriteLine("PASS all localized tray menus");
                 bool exited = false;
-                using (var menu = new TrayMenu(shortcut, controller, Language.Find("en-US"), () => exited = true,
+                bool requested = false;
+                using (var menu = new TrayMenu(shortcut, controller, Language.Find("en-US"), () => requested = true, () => exited = true,
                     message => { throw new InvalidOperationException(message); }))
                 {
                     menu.RefreshItems();
-                    var startup = (ToolStripMenuItem)menu.Items[0];
-                    Assert(menu.Items.Count == 3 && startup.Text == "Start with Windows" &&
-                           menu.Items[1].Text == "Pause" && menu.Items[2].Text == "Exit", "tray menu order");
+                    var startup = (ToolStripMenuItem)menu.Items[1];
+                    Assert(menu.Items.Count == 4 && menu.Items[0].Text == Language.Find("en-US").ChangeCombo && startup.Text == "Start with Windows" &&
+                           menu.Items[2].Text == "Pause" && menu.Items[3].Text == "Exit", "tray menu order");
+                    var handle = menu.Handle;
+                    menu.Items[0].PerformClick();
+                    Application.DoEvents();
+                    Assert(requested, "first menu item starts shortcut capture");
                     Assert(!startup.Checked, "startup unchecked without a shortcut");
                     startup.PerformClick();
                     Assert(startup.Checked && File.Exists(path) && shortcut.Enabled, "enable startup");
-                    menu.Items[1].PerformClick();
-                    menu.RefreshItems();
-                    Assert(controller.Paused && menu.Items[1].Text == "Resume" && startup.Checked, "pause");
-                    menu.Items[1].PerformClick();
                     menu.Items[2].PerformClick();
+                    menu.RefreshItems();
+                    Assert(controller.Paused && menu.Items[2].Text == "Resume" && startup.Checked, "pause");
+                    menu.Items[2].PerformClick();
+                    menu.Items[3].PerformClick();
                     Assert(!controller.Paused && exited && shortcut.Enabled, "resume and exit preserve startup");
                     startup.PerformClick();
                     Assert(!startup.Checked && !File.Exists(path), "disable startup");

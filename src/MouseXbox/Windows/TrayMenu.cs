@@ -16,7 +16,8 @@ namespace MouseXbox.Windows
         private readonly Controller controller;
         private readonly Action<string> reportError;
 
-        public TrayMenu(StartupShortcut shortcut, Controller controller, Language language, Action exit, Action<string> reportError)
+        public TrayMenu(StartupShortcut shortcut, Controller controller, Language language, Action changeShortcut,
+            Action exit, Action<string> reportError)
         {
             this.shortcut = shortcut;
             this.controller = controller;
@@ -27,6 +28,7 @@ namespace MouseXbox.Windows
             pause.Text = language.Pause;
             startup.Click += delegate { SyncStartup(true); };
             pause.Click += delegate { controller.TogglePause(); };
+            Items.Add(language.ChangeCombo, null, delegate { BeginInvoke(changeShortcut); });
             Items.Add(startup);
             Items.Add(pause);
             Items.Add(language.Exit, null, delegate { exit(); });
