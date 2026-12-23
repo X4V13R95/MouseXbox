@@ -16,6 +16,7 @@ namespace MouseXbox
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MouseXbox.status.txt");
         private static readonly Gamepad Gamepad = new Gamepad();
         private static readonly Controller Controller = new Controller();
+        private static readonly StartMenuNavigation Navigation = new StartMenuNavigation();
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
         private static readonly Language Text = Language.Current();
         private static NotifyIcon tray;
@@ -35,6 +36,7 @@ namespace MouseXbox
                 Application.EnableVisualStyles();
                 var shortcut = new StartupShortcut(Environment.GetFolderPath(Environment.SpecialFolder.Startup),
                     Application.ExecutablePath);
+                using (Navigation)
                 using (activeIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath))
                 using (var stream = typeof(Program).Assembly.GetManifestResourceStream("Pause.ico"))
                 using (pausedIcon = new Icon(stream, SystemInformation.SmallIconSize))
@@ -80,11 +82,16 @@ namespace MouseXbox
             }
             if (recording != null) recording.Read(connected, state);
             else if (connected) Controller.Update(state, Clock.ElapsedMilliseconds);
+            UpdateNavigation();
         }
+
+        private static void UpdateNavigation() =>
+            Navigation.Update(connected && !Controller.Paused && recording == null);
 
         private static void ChangeShortcut()
         {
             if (recording != null) return;
+            Navigation.Update(false);
             Controller.Disconnect();
             using (var dialog = new ShortcutDialog(Text, Controller.ToggleButtons, activeIcon))
             {
@@ -114,6 +121,7 @@ namespace MouseXbox
 
         private static void OnPauseChanged()
         {
+            UpdateNavigation();
             UpdateStatus();
             tray.ShowBalloonTip(1200, "MouseXbox", Controller.Paused ? Text.Paused : Text.Active, ToolTipIcon.Info);
         }

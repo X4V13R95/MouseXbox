@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="MouseXbox" Manufacturer="X4V13R95" Version="1.1.0" Language="1033"
+  <Package Name="MouseXbox" Manufacturer="X4V13R95" Version="1.1.1" Language="1033"
            UpgradeCode="7C61BF41-B0EA-4D0A-80F0-61E727BD11DB" Scope="perUser" InstallerVersion="500">
     <MajorUpgrade DowngradeErrorMessage="A newer version of MouseXbox is already installed." />
     <MediaTemplate EmbedCab="yes" />

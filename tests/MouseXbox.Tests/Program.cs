@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MouseXbox.Input;
+using MouseXbox.Windows;
 using static MouseXbox.Input.Controller;
 
 namespace MouseXbox.Tests
@@ -82,7 +83,31 @@ namespace MouseXbox.Tests
             Frame(0, 16, 24000, 24000);
             Check("dead zone and axis direction", "up-right");
             TestShortcuts();
+            TestStartMenu();
             TrayMenuTests.Run();
+        }
+
+        private static void TestStartMenu()
+        {
+            foreach (string host in new[] { "StartMenuExperienceHost", "SEARCHHOST", "SearchApp" })
+                if (!StartMenuNavigation.IsShellHost(host)) throw new Exception("Missing shell host " + host);
+            foreach (string other in new[] { "explorer", "GameBar", "SearchHostHelper", "MouseXbox" })
+                if (StartMenuNavigation.IsShellHost(other)) throw new Exception("Unexpected host " + other);
+            Check("restrict navigation filter to Start and Search", "");
+
+            var pointerKeys = new HashSet<int> { 0xC3, 0xC4, 0xD3, 0xD4, 0xD5, 0xD6 };
+            for (int vk = 0; vk <= 255; vk++)
+                if (StartMenuNavigation.IsPointerKey(vk) != pointerKeys.Contains(vk))
+                    throw new Exception($"Incorrect filtering of virtual key {vk:X2}");
+            Check("allow keyboard arrows, D-pad and all other non-pointer keys", "");
+
+            Pad.SetShortcut(L3 | X | A);
+            Frame(0);
+            Frame(A, 16, 24000, 24000);
+            Frame(0, 60);
+            Frame(B);
+            Frame(0);
+            Check("stick movement and single mouse clicks with a shared A shortcut", "up-right A+ A- B+ B-");
         }
 
         private static void TestShortcuts()

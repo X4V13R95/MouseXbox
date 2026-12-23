@@ -42,6 +42,8 @@ The touch keyboard uses the Windows touch input service and an undocumented Wind
 | L3 (click the left stick) | Default shortcut to pause or resume desktop controls. |
 | View + Menu | Hold both for about one second as an alternative when using the default L3 shortcut. |
 
+**In Start and Windows Search**, use the left stick to point and **A** or **B** to click. While desktop controls are active, MouseXbox filters the extra gamepad navigation keys Windows generates for these controls. Keyboard arrows and the D-pad still work. The filter applies to all controllers while these windows have focus. Pause MouseXbox to restore native gamepad navigation.
+
 **Before playing a game**, press your shortcut to pause MouseXbox. The tray icon changes from <img src="src/MouseXbox/Assets/MouseXbox.png" alt="Active" width="22"> to <img src="src/MouseXbox/Assets/Pause.png" alt="Paused" width="22">. Press the same shortcut again when you return to the desktop.
 
 ## Customize the pause shortcut
